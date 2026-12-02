@@ -1,0 +1,24 @@
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local configuration, credentials, and deployment bindings
+.env*
+!.env.example
+.vercel/
+*.pem
+*.key
+
+# Uploaded customer files, local records, and generated QR exports
+.data/
+outputs/
+
+# Local logs and OS files
+*.log
+.DS_Store
+Thumbs.db

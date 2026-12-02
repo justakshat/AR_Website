@@ -1,0 +1,11 @@
+.git
+node_modules
+.next
+.data
+.env*
+!.env.example
+.vercel
+tests
+outputs
+public/__*
+*.tsbuildinfo
