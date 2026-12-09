@@ -1,8 +1,11 @@
 # AR Scan Web
 
-A standalone Next.js app for Vercel. Clients open a QR link, allow camera access, scan their printed photograph, and watch its video.
+A standalone Next.js app for Vercel. Clients open the site, allow camera access, scan their printed photograph, and watch its video.
 
-The client opens directly in the scanner. Photo/video uploads and QR management are available in the password-protected creator studio at `/admin`.
+- **Live Production:** https://ar-scan-web.vercel.app
+- **Admin Studio:** https://ar-scan-web.vercel.app/admin
+
+The client opens directly in the public scanner at `/`. Photo/video uploads and experience management are available in the password-protected creator studio at `/admin`.
 
 ## Stack
 
