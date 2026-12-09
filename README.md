@@ -8,7 +8,7 @@ The client opens directly in the scanner. Photo/video uploads and QR management 
 
 - Next.js 16.4.6, React 19.2.6, TypeScript, and Bun.
 - MindAR 1.2.5 for recognizing the specific uploaded photograph.
-- Private Vercel Blob storage for photos, recognition targets, videos, and experience mappings.
+- Supabase (`public.experiences` table + private `ar-assets` Storage bucket) for photos, recognition targets, videos, and experience mappings (with local `.data/` fallback in development).
 - Signed admin sessions and short-lived, single-asset media links.
 
 ## Run locally
@@ -38,7 +38,9 @@ If a packaged desktop Node runtime on macOS rejects Next.js's native SWC module,
 | --- | --- |
 | `ADMIN_PASSWORD` | Required studio password; keep it secret. |
 | `SESSION_SECRET` | Required random admin-session signing secret; keep it secret. |
-| `BLOB_READ_WRITE_TOKEN` | Hosted private Blob access, provided by a connected Vercel Blob store. Never expose it to browser code. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL for hosted database and storage. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase `service_role` secret key for server-side database and storage access. |
+| `BLOB_READ_WRITE_TOKEN` | Optional fallback for private Vercel Blob storage if Supabase is not configured. |
 | `NEXT_PUBLIC_SITE_URL` | Optional stable production origin used when generating QR links. |
 | `DEFAULT_EXPERIENCE_ID` | Optional experience ID opened directly at `/`. Individual `/e/<id>` QR links remain independent. |
 
@@ -67,12 +69,12 @@ Phone visitors need access to the production URL without a Vercel account. Check
 
 ## How it works
 
-1. An administrator uploads a photograph and its video.
+1. An administrator uploads a photograph and its video in `/admin`.
 2. The browser compiles the photograph into a MindAR recognition target.
-3. Private storage persists the files and their mapping under a random experience ID.
-4. The QR opens `/e/<id>` and requests camera access automatically.
-5. When the photograph matches, camera processing stops and the video plays across the viewport. Removing the photograph does not stop playback.
-6. The client can enable sound or scan again. Editing an experience preserves its QR link; pausing it blocks new page/media access.
+3. Supabase (or local `.data/` in development) persists the files in private storage (`ar-assets`) and saves the mapping in `public.experiences` under a random experience ID.
+4. Opening `/e/<id>` (or `/` when `DEFAULT_EXPERIENCE_ID` is set) requests camera access automatically.
+5. When the photograph matches, camera processing stops and the video plays across the viewport (with a blurred photo backdrop on desktop). Removing the photograph does not stop playback.
+6. The client can enable sound or scan again. In `/admin`, creators can edit, pause/activate, or delete experiences.
 
 This recognizes the exact uploaded photograph, not any photograph of the same person. Browser permission and media-playback policies can require a tap or retry, and sound starts muted until enabled.
 

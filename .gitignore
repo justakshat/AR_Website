@@ -16,6 +16,7 @@ next-env.d.ts
 
 # Uploaded customer files, local records, and generated QR exports
 .data/
+_assets/
 outputs/
 
 # Local logs and OS files

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { isAdmin, sameOrigin } from '@/lib/auth';
-import { localStorage } from '@/lib/store';
+import { getSupabase, localStorage, supabaseConfigured } from '@/lib/store';
 import { ASSET_PATTERN, assetSpec } from '@/lib/types';
 export const runtime = 'nodejs';
 type Context = { params: Promise<{ path: string[] }> };
@@ -15,11 +15,23 @@ async function location(context: Context) {
   return { key, file: path.join(process.cwd(), '.data', key) };
 }
 export async function PUT(request: Request, context: Context) {
-  if (!localStorage) return new Response(null, { status: 404 });
+  if (!localStorage && !supabaseConfigured) return new Response(null, { status: 404 });
   if (!sameOrigin(request) || !(await isAdmin())) return new Response(null, { status: 403 });
   const { key, file } = await location(context);
   const spec = assetSpec(key);
-  if (!request.body || !spec.types.includes(request.headers.get('content-type') || '')) return NextResponse.json({ error: 'Unsupported file type.' }, { status: 400 });
+  const contentType = request.headers.get('content-type') || '';
+  if (!request.body || !spec.types.includes(contentType)) return NextResponse.json({ error: 'Unsupported file type.' }, { status: 400 });
+  if (supabaseConfigured) {
+    try {
+      const buf = Buffer.from(await request.arrayBuffer());
+      if (buf.byteLength > spec.max) return NextResponse.json({ error: 'File is too large.' }, { status: 400 });
+      const { error } = await getSupabase().storage.from('ar-assets').upload(key, buf, { contentType, upsert: false });
+      if (error) throw new Error(error.message);
+      return NextResponse.json({ url: `/api/media/${key}` });
+    } catch {
+      return NextResponse.json({ error: 'Could not upload this file. Check its size and retry.' }, { status: 400 });
+    }
+  }
   await mkdir(path.dirname(file), { recursive: true });
   let size = 0;
   let handle: FileHandle | undefined;

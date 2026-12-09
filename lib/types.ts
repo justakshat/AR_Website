@@ -21,7 +21,8 @@ export function assetSpec(path: string) {
 }
 export function safeAssetUrl(value: unknown): string {
   if (typeof value !== 'string') throw new Error('Missing uploaded file.');
-  if (!process.env.VERCEL && /^\/api\/media\/assets\/[a-f0-9]{32}\/[a-f0-9-]+\.(jpg|png|webp|mp4|mind)$/.test(value)) return value;
+  const allowLocalPath = !process.env.VERCEL || Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (allowLocalPath && /^\/api\/media\/assets\/[a-f0-9]{32}\/[a-f0-9-]+\.(jpg|png|webp|mp4|mind)$/.test(value)) return value;
   const url = new URL(value);
   if (url.protocol !== 'https:' || !/^[a-z0-9-]+\.private\.blob\.vercel-storage\.com$/.test(url.hostname) || !ASSET_PATTERN.test(url.pathname.slice(1))) throw new Error('Use a file uploaded to this app.');
   return url.href;
